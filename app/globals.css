@@ -93,7 +93,9 @@
     margin: 12mm;
   }
 
+  /* 14px deixa a proposta com dois planos em uma folha. */
   html {
+    font-size: 14px;
     background: #fff;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
