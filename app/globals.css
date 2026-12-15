@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-noite: #0f1a38;
+  --color-noite-clara: #1b2a55;
+  --color-cobalto: #1d3fa8;
+  --color-cobalto-forte: #16317f;
+  --color-cobalto-claro: #e5ebfa;
+  --color-latao: #d59b1a;
+  --color-latao-claro: #fbf1d9;
+  --color-latao-escuro: #7a5400;
+  --color-concreto: #e8ecf2;
+  --color-concreto-claro: #f4f6fa;
+  --color-linha: #cfd6e2;
+  --color-papel: #ffffff;
+  --color-tinta: #17203a;
+  --color-tinta-suave: #51607c;
+  --color-verde: #1b6b47;
+  --color-verde-claro: #e0f2e9;
+  --color-vermelho: #a82a22;
+  --color-vermelho-claro: #fbe7e5;
+  --font-sans: var(--fonte-archivo), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    color: var(--color-tinta);
+    background: var(--color-concreto-claro);
+    font-variant-numeric: tabular-nums;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-latao);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  dialog::backdrop {
+    background: rgb(15 26 56 / 0.55);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Títulos usam a largura expandida da Archivo: a mesma fonte, com outra voz. */
+@utility titulo {
+  font-stretch: 112%;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+@utility campo {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8592ab;
+  border-radius: 6px;
+  background: var(--color-papel);
+  color: var(--color-tinta);
+
+  &:disabled {
+    background: var(--color-concreto);
+    color: var(--color-tinta-suave);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-vermelho);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html {
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
