@@ -54,8 +54,9 @@ Sistema que emite uma negociação de proteção veicular: cliente + veículo + 
 
 ## Marca
 
-Prumo é o instrumento que mostra a vertical exata: um peso preso a um fio. O fio e o peso são o elemento da marca: na logo, no menu (o peso marca a seção atual), no login (o prumo balança e assenta) e na lateral da proposta.
+Prumo é o instrumento que mostra a vertical exata: um peso preso a um fio. O símbolo do fio e do peso aparece no menu, no ícone do site e no login, onde balança uma vez e assenta. O logo completo, com o escudo e o carro, aparece no login e na proposta.
 
-- Cores: cobalto de linha de marcar `#1D3FA8`, noite `#0F1A38`, latão `#D59B1A`, concreto `#E8ECF2`, papel `#FFFFFF`.
+- Cores: cobalto `#1D3FA8` para ações, noite `#0F1A38`, latão `#D59B1A` só para foco, destaque e "Gerar cotação". Os valores ficam em `app/globals.css`.
+- Etapas e situações sempre com texto e símbolo, nunca só cor.
 - Tipografia: Archivo (licença OFL), uma família só, variando largura e peso; números tabulares.
-- Animação: o balanço do prumo no login e na proposta. Nas telas de trabalho, só resposta a ações.
+- Animação: o prumo no login, a entrada dos números no Início e o título da proposta. Nas telas de trabalho, só resposta a ações. Com movimento reduzido no aparelho, nada anima.
