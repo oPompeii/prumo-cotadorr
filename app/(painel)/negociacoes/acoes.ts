@@ -176,7 +176,9 @@ export async function registrarEnvio(numero: unknown): Promise<Resposta> {
   const { banco } = await exigirUsuario();
   const lido = z.number().int().positive().safeParse(numero);
   if (!lido.success) return entradaInvalida(lido.error);
-  const { error } = await banco.from("propostas_envios").insert({ cotacao_numero: lido.data });
+  const { error } = await banco
+    .from("propostas_envios")
+    .insert({ cotacao_numero: lido.data, canal: "whatsapp" });
   if (error) return erroDoBanco(error);
   revalidatePath("/", "layout");
   return certo("Envio registrado no funil.");

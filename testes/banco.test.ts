@@ -194,7 +194,7 @@ describe("funil", () => {
     const { numero } = await novaCotacao(VITOR, id);
     expect(await etapa()).toMatchObject({ etapa: "cotacao" });
 
-    await como(VITOR, "insert into propostas_envios (cotacao_numero, canal) values ($1, 'link')", [
+    await como(VITOR, "insert into propostas_envios (cotacao_numero, canal) values ($1, 'whatsapp')", [
       numero,
     ]);
     expect(await etapa()).toMatchObject({ etapa: "em_negociacao" });

@@ -209,7 +209,7 @@ function CartaoPlano({
   return (
     <article
       aria-label={`Plano ${plano.nome}`}
-      className={`flex flex-col rounded-lg border-2 bg-papel p-5 ${escolhido ? "border-cobalto" : "border-linha"}`}
+      className={`@container flex flex-col rounded-lg border-2 bg-papel p-5 ${escolhido ? "border-cobalto" : "border-linha"}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -241,7 +241,7 @@ function CartaoPlano({
         )}
       </p>
 
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
+      <div className="mt-5 grid gap-6 @md:grid-cols-2">
         <div>
           <h4 className="mb-2 font-bold">{plano.servicos.length} serviços inclusos</h4>
           <ListaServicos servicos={plano.servicos.slice(0, SERVICOS_A_VISTA)} />
