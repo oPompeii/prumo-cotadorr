@@ -265,7 +265,7 @@ describe("configuração", () => {
   it("duplica a tabela com as faixas e encerra a anterior na véspera", async () => {
     await como(
       ADMIN,
-      "select duplicar_tabela('sudeste-2026-09-30', 'sudeste-2027', 'Sudeste 2027', '2027-01-01', true)",
+      "select duplicar_tabela('sudeste-2026-09-30', 'sudeste-2027', 'sudeste', 'Sudeste 2027', '2027-01-01', true)",
     );
     const [resumo] = await como(
       ADMIN,

@@ -108,14 +108,15 @@ $$;
 -- Nova tabela parte de uma existente. Com p_encerrar_origem, a de origem termina na
 -- véspera da nova, para as vigências não se sobreporem.
 create function public.duplicar_tabela(
-  p_origem text, p_id text, p_nome text, p_vigente_de date, p_encerrar_origem boolean
+  p_origem text, p_id text, p_regional text, p_nome text, p_vigente_de date,
+  p_encerrar_origem boolean
 ) returns void language plpgsql set search_path = ''
 as $$
 begin
   insert into public.tabelas (
     id, regional, nome, vigente_de, vigente_ate, adesao_padrao_centavos, lista_id
   )
-    select p_id, regional, p_nome, p_vigente_de, null, adesao_padrao_centavos, lista_id
+    select p_id, p_regional, p_nome, p_vigente_de, null, adesao_padrao_centavos, lista_id
     from public.tabelas where id = p_origem;
   if not found then
     raise exception 'A tabela de origem não existe.' using errcode = 'no_data_found';
@@ -138,7 +139,7 @@ begin
 
   if p_encerrar_origem then
     update public.tabelas set vigente_ate = p_vigente_de - 1
-      where id = p_origem and vigente_de < p_vigente_de
+      where id = p_origem and regional = p_regional and vigente_de < p_vigente_de
         and (vigente_ate is null or vigente_ate >= p_vigente_de);
   end if;
 end;
@@ -172,7 +173,7 @@ revoke all on function
   public.salvar_plano(text, text, text, text, integer, text[]),
   public.salvar_composicao(text, text, jsonb, jsonb),
   public.salvar_faixas(text, text, jsonb),
-  public.duplicar_tabela(text, text, text, date, boolean),
+  public.duplicar_tabela(text, text, text, text, date, boolean),
   public.marcas_conhecidas(text),
   public.modelos_conhecidos(text, text)
   from public, anon;
@@ -182,7 +183,7 @@ grant execute on function
   public.salvar_plano(text, text, text, text, integer, text[]),
   public.salvar_composicao(text, text, jsonb, jsonb),
   public.salvar_faixas(text, text, jsonb),
-  public.duplicar_tabela(text, text, text, date, boolean),
+  public.duplicar_tabela(text, text, text, text, date, boolean),
   public.marcas_conhecidas(text),
   public.modelos_conhecidos(text, text)
   to authenticated, service_role;
