@@ -9,6 +9,12 @@ import type {
   Tabela,
 } from "./tipos";
 
+interface BaseComRegionais {
+  id: string;
+  nome: string;
+  bases_regionais: { regional: string }[];
+}
+
 /** Falha alto: um erro de leitura nunca pode virar "sem plano" na tela. */
 function exigir<T>(resposta: { data: T | null; error: { message: string } | null }): T {
   if (resposta.error) throw new Error(`Falha ao ler as tabelas: ${resposta.error.message}`);
@@ -29,14 +35,16 @@ export function criarFonteSupabase(banco: SupabaseClient): FonteDeDados {
   return {
     base: (id) =>
       lembrar(`base:${id}`, async () => {
-        const linha = exigir(
+        const linha = exigir<BaseComRegionais | null>(
           await banco
             .from("bases")
             .select("id, nome, bases_regionais(regional)")
             .eq("id", id)
-            .maybeSingle(),
+            .maybeSingle<BaseComRegionais>(),
         );
-        return linha && { ...linha, regionais: linha.bases_regionais.map((r) => r.regional) };
+        if (!linha) return null;
+        const { nome, bases_regionais } = linha;
+        return { id, nome, regionais: bases_regionais.map((r) => r.regional) };
       }),
 
     regionais: () =>
