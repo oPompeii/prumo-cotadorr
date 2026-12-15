@@ -132,9 +132,11 @@ export function Cotador({
         ))}
       </div>
 
-      <div className="sticky bottom-20 z-30 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border-2 border-cobalto bg-papel p-4 lg:bottom-4">
+      <div className="sticky bottom-20 z-30 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 border-cobalto bg-papel p-3 sm:gap-x-6 sm:p-4 lg:bottom-4">
         <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="float-left mr-2 text-sm font-semibold">Cupom na mensalidade</legend>
+          <legend className="float-left mr-1 text-sm font-semibold sm:mr-2">
+            Cupom<span className="sr-only sm:not-sr-only"> na mensalidade</span>
+          </legend>
           {[null, ...CUPONS_ACEITOS].map((cupom) => (
             <button
               key={cupom ?? "nenhum"}
@@ -147,7 +149,7 @@ export function Cotador({
             </button>
           ))}
         </fieldset>
-        <p className="grow" aria-live="polite">
+        <p className="min-w-0 flex-1 text-sm sm:text-base" aria-live="polite">
           {escolhido ? (
             <>
               <strong>{escolhido.nome}</strong>: {emReais(escolhido.mensalidade_final_centavos)} por
