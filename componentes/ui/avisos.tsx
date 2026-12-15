@@ -38,12 +38,12 @@ export function ProvedorAvisos({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 lg:bottom-6 print:hidden"
+        className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col items-center gap-2 lg:top-4 lg:items-end print:hidden"
       >
         {mensagens.map((m) => (
           <p
             key={m.id}
-            className={`pointer-events-auto max-w-lg rounded-md px-4 py-3 font-semibold text-white ${m.erro ? "bg-vermelho" : "bg-noite"}`}
+            className={`max-w-lg rounded-md px-4 py-3 font-semibold text-white ${m.erro ? "bg-vermelho" : "bg-noite"}`}
           >
             {m.texto}
           </p>
