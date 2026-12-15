@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Aviso, CabecalhoPagina } from "@/componentes/ui/blocos";
+import { Aviso, CabecalhoPagina, Passos } from "@/componentes/ui/blocos";
 import { exigirUsuario } from "@/lib/sessao";
 import { FormularioNegociacao } from "../formulario";
 
@@ -10,6 +10,9 @@ export default async function PaginaNova() {
   return (
     <>
       <CabecalhoPagina titulo="Nova negociação" descricao="Cliente e veículo. Os planos vêm em seguida." />
+      <div className="max-w-4xl">
+        <Passos atual={1} />
+      </div>
       {perfil.base ? (
         <FormularioNegociacao />
       ) : (

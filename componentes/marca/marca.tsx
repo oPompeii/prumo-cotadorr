@@ -1,27 +1,41 @@
-/** O símbolo: o fio e o peso do prumo. Herda a cor do corpo por `currentColor`. */
-function Simbolo({ className = "" }: { className?: string }) {
+import Image from "next/image";
+import logo from "@/public/marca/logo-prumo.webp";
+
+/** O símbolo: o fio e o peso do prumo. Herda a cor por `currentColor`. */
+export function Simbolo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 64" className={className} aria-hidden="true">
-      <path d="M16 0v26" stroke="var(--color-latao)" strokeWidth="2.5" />
-      <path d="M12 24h8v5h-8z" fill="var(--color-latao)" />
-      <path d="M6 31h20v11L16 63 6 42z" fill="currentColor" />
-      <path d="M16 31h10v11L16 63z" fill="#000" opacity=".18" />
+    <svg viewBox="4 0 24 32" className={className} aria-hidden="true">
+      <circle cx="16" cy="4" r="2.4" fill="var(--color-latao)" />
+      <path d="M16 6.4V13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M16 30.5 8 18.5Q16 10.5 24 18.5Z" fill="currentColor" />
     </svg>
   );
 }
 
-export function Marca({ clara = false }: { clara?: boolean }) {
+/** Símbolo e nome, para o menu. */
+export function Marca() {
   return (
-    <span className="inline-flex items-center gap-2">
-      <Simbolo className={`h-11 w-auto ${clara ? "text-white" : "text-cobalto"}`} />
+    <span className="inline-flex items-center gap-2.5 text-white">
+      <Simbolo className="h-9 w-auto" />
       <span className="flex flex-col">
-        <span className={`titulo text-2xl leading-none ${clara ? "text-white" : "text-noite"}`}>
-          Prumo
-        </span>
-        <span className={`text-xs ${clara ? "text-concreto" : "text-tinta-suave"}`}>
+        <span className="titulo text-2xl leading-none">Prumo</span>
+        <span className="mt-1 text-xs leading-none font-semibold text-noite-texto">
           Proteção Veicular
         </span>
       </span>
     </span>
+  );
+}
+
+/** A logo completa, para o login e a proposta. Tem fundo escuro próprio. */
+export function Logo({ className = "", prioridade }: { className?: string; prioridade?: boolean }) {
+  return (
+    <Image
+      src={logo}
+      alt="Prumo Proteção Veicular"
+      sizes="(min-width: 64rem) 26rem, 12rem"
+      className={className}
+      loading={prioridade ? "eager" : undefined}
+    />
   );
 }

@@ -134,7 +134,7 @@ export function BotaoExcluir({
   const { pendente, executar } = useAcao();
   return (
     <>
-      <Botao variante="perigo" pequeno onClick={() => definirAberto(true)}>
+      <Botao variante="perigoLeve" pequeno onClick={() => definirAberto(true)}>
         Excluir
       </Botao>
       {aberto && (

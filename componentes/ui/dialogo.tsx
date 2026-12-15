@@ -30,7 +30,7 @@ export function Dialogo({
         evento.preventDefault();
         aoFechar();
       }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg bg-papel p-5 text-tinta sm:p-6 ${largo ? "max-w-3xl" : "max-w-lg"}`}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg bg-papel p-5 text-tinta shadow-md sm:p-6 ${largo ? "max-w-3xl" : "max-w-lg"}`}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 className="titulo text-xl text-noite">{titulo}</h2>
@@ -38,7 +38,7 @@ export function Dialogo({
           type="button"
           onClick={aoFechar}
           aria-label="Fechar"
-          className="-mt-1 -mr-1 grid size-10 place-items-center rounded-md text-2xl leading-none hover:bg-concreto"
+          className="-mt-1 -mr-1 grid size-11 place-items-center rounded-md text-2xl leading-none hover:bg-concreto"
         >
           ×
         </button>

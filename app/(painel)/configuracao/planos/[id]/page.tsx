@@ -67,7 +67,7 @@ export default async function PaginaPlano({
                 key={r.id}
                 href={`/configuracao/planos/${id}?regional=${r.id}`}
                 aria-current={r.id === regional.id ? "page" : undefined}
-                className="rounded-md border border-[#8592ab] bg-papel px-3 py-2 font-semibold aria-[current=page]:border-cobalto aria-[current=page]:bg-cobalto aria-[current=page]:text-white"
+                className="rounded-md border border-borda-campo bg-papel px-3 py-2 font-semibold aria-[current=page]:border-cobalto aria-[current=page]:bg-cobalto aria-[current=page]:text-white"
               >
                 {r.nome}
               </Link>

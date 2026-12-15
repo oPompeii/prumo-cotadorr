@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AcoesProposta } from "@/componentes/acoes-proposta";
 import { SeletorEtapa } from "@/componentes/seletor-etapa";
-import { CabecalhoPagina, Etiqueta, Painel } from "@/componentes/ui/blocos";
+import { CabecalhoPagina, Painel, Passos, Situacao } from "@/componentes/ui/blocos";
 import { BotaoLink } from "@/componentes/ui/botao";
 import { ESTADOS, NOME_DO_MOTIVO } from "@/lib/dominio";
 import { celular, dataCurta, dataHora, emReais, hoje, numeroDaProposta } from "@/lib/formato";
@@ -54,9 +54,14 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
         <BotaoLink variante="secundario" pequeno href={`/negociacoes/${n.id}/editar`}>
           Editar dados
         </BotaoLink>
+        <BotaoLink variante="sutil" pequeno href="/negociacoes" className="max-lg:hidden">
+          Voltar ao funil
+        </BotaoLink>
       </CabecalhoPagina>
 
-      <dl className="mb-6 flex flex-wrap gap-x-8 gap-y-3 [&_dd]:font-semibold [&_dt]:text-sm [&_dt]:text-tinta-suave">
+      <Passos atual={cotacoes.data.length ? 4 : 3} />
+
+      <dl className="mb-6 flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-linha bg-papel px-5 py-4 shadow-sm [&_dd]:font-semibold [&_dt]:text-sm [&_dt]:text-tinta-suave">
         <div>
           <dt>Valor FIPE</dt>
           <dd>{emReais(n.valor_fipe_centavos)}</dd>
@@ -105,11 +110,11 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       Nº {numeroDaProposta(numero)}
                       {r.status === "fora_da_tabela" ? (
-                        <Etiqueta tom="latao">{NOME_DO_MOTIVO[r.motivo]}</Etiqueta>
+                        <Situacao de="fora">{NOME_DO_MOTIVO[r.motivo]}</Situacao>
                       ) : vencida ? (
-                        <Etiqueta tom="vermelho">Vencida</Etiqueta>
+                        <Situacao de="vencida" />
                       ) : (
-                        <Etiqueta tom="verde">Válida até {dataCurta(snapshot.valida_ate)}</Etiqueta>
+                        <Situacao de="valida">Válida até {dataCurta(snapshot.valida_ate)}</Situacao>
                       )}
                     </p>
                     <p className="text-sm text-tinta-suave">
@@ -133,7 +138,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
         </Painel>
       )}
 
-      <h2 className="titulo mb-4 text-xl text-noite">
+      <h2 className="titulo mb-3 text-2xl">
         {cotacoes.data.length ? "Nova cotação" : "Planos para este veículo"}
       </h2>
       <Cotador negociacao={n.id} inicial={resultado} escolhasIniciais={SEM_ESCOLHAS} />

@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { PrumoAnimado } from "@/componentes/animacao/prumo-animado";
 import { RolagemSuave } from "@/componentes/animacao/rolagem-suave";
-import { Marca } from "@/componentes/marca/marca";
+import { Logo } from "@/componentes/marca/marca";
+import SplitText from "@/componentes/reactbits/SplitText";
+import { Aviso, Etiqueta } from "@/componentes/ui/blocos";
 import { estiloBotao } from "@/componentes/ui/botao";
+import { Icone } from "@/componentes/ui/icone";
 import type { PlanoCotado, ResultadoOk } from "@/lib/cotacao/tipos";
 import { ESTADOS } from "@/lib/dominio";
 import {
@@ -31,25 +33,29 @@ export function DocumentoProposta({ retrato }: { retrato: Retrato }) {
   return (
     <>
       <RolagemSuave />
-      <main className="mx-auto max-w-5xl sm:px-6 sm:py-10 print:max-w-none print:p-0">
-        <article className="relative overflow-hidden bg-papel px-5 pb-8 sm:rounded-lg sm:border sm:border-linha sm:pr-10 sm:pl-28 print:border-0 print:px-0 print:pb-0">
-          {/* O prumo corre pela margem, como num papel timbrado. */}
-          <PrumoAnimado
-            altura="11rem"
-            className="absolute top-0 left-6 hidden text-cobalto sm:flex print:hidden"
-          />
-
-          <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-noite pt-6 pb-5 sm:pt-10 print:pt-0">
-            <Marca />
+      <main className="mx-auto max-w-4xl px-4 py-4 sm:py-10 print:max-w-none print:p-0">
+        <article className="rounded-lg bg-papel p-5 shadow-md sm:p-12 print:p-0 print:shadow-none">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-cobalto pb-5 print:pb-3">
+            <Logo prioridade className="w-36 rounded-md sm:w-44 print:w-32" />
             <div className="sm:text-right">
-              <h1 className="titulo text-xl text-noite">Proposta nº {numero}</h1>
+              <SplitText
+                tag="h1"
+                text={`Proposta nº ${numero}`}
+                splitType="words"
+                textAlign="inherit"
+                trigger="load"
+                duration={0.3}
+                delay={60}
+                className="titulo text-2xl"
+              />
               <p className="text-tinta-suave">
-                {vencida ? "Venceu em" : "Válida até"} {dataCurta(retrato.valida_ate)}
+                {vencida ? "Venceu em" : "Válida até"}{" "}
+                <strong>{dataCurta(retrato.valida_ate)}</strong>
               </p>
             </div>
           </header>
 
-          <dl className="grid gap-x-8 gap-y-4 border-b border-linha py-6 sm:grid-cols-2 print:grid-cols-2 print:py-4">
+          <dl className="grid gap-x-8 gap-y-4 pt-6 sm:grid-cols-2 print:grid-cols-2 print:gap-y-2 print:pt-4">
             <Dado nome="Cliente">{retrato.cliente.nome}</Dado>
             <Dado nome="Veículo">
               {veiculo.marca} {veiculo.modelo}
@@ -63,12 +69,12 @@ export function DocumentoProposta({ retrato }: { retrato: Retrato }) {
           </dl>
 
           {vencida ? (
-            <Recado titulo="Esta proposta venceu">
-              Os valores valiam até {dataCurta(retrato.valida_ate)}. Fale com {vendedor.nome} para
+            <Recado tom="latao" titulo={`Esta proposta venceu em ${dataCurta(retrato.valida_ate)}`}>
+              Os valores deixaram de valer. Fale com {vendedor.nome} para
               receber uma proposta atualizada.
             </Recado>
           ) : resultado.status === "fora_da_tabela" ? (
-            <Recado titulo="Ainda não temos plano para este veículo">
+            <Recado tom="vermelho" titulo="Ainda não temos plano para este veículo">
               {resultado.mensagem} Fale com {vendedor.nome} se algum dado do veículo estiver
               diferente.
             </Recado>
@@ -76,10 +82,10 @@ export function DocumentoProposta({ retrato }: { retrato: Retrato }) {
             <Planos resultado={resultado} />
           )}
 
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-noite pt-6 print:pt-4">
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-linha pt-6 print:pt-3">
             <div>
-              <p className="text-sm text-tinta-suave">Quem atende você</p>
-              <p className="font-bold">{vendedor.nome}</p>
+              <p className="text-sm text-tinta-suave">Seu vendedor</p>
+              <p className="titulo text-xl">{vendedor.nome}</p>
               {vendedor.whatsapp && <p>WhatsApp {celular(vendedor.whatsapp)}</p>}
             </div>
             <div className="flex flex-wrap gap-2 print:hidden">
@@ -114,12 +120,21 @@ function Dado({ nome, children }: { nome: string; children: ReactNode }) {
   );
 }
 
-function Recado({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Recado({
+  tom,
+  titulo,
+  children,
+}: {
+  tom: "latao" | "vermelho";
+  titulo: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="py-10">
-      <h2 className="titulo text-2xl text-noite">{titulo}</h2>
-      <p className="mt-2 max-w-prose">{children}</p>
-    </section>
+    <div className="py-8">
+      <Aviso tom={tom} titulo={titulo}>
+        {children}
+      </Aviso>
+    </div>
   );
 }
 
@@ -136,7 +151,7 @@ function Planos({ resultado }: { resultado: ResultadoOk }) {
   return (
     <>
       <section className="py-6 print:py-4">
-        <h2 className="titulo mb-4 text-xl text-noite">
+        <h2 className="titulo mb-4 text-2xl print:mb-2 print:text-xl">
           {planos.length === 1
             ? "Seu plano"
             : escolhido
@@ -157,12 +172,12 @@ function Planos({ resultado }: { resultado: ResultadoOk }) {
         </div>
       </section>
 
-      <dl className="mb-6 grid gap-5 sm:grid-cols-3 print:mb-4 print:grid-cols-3 [&_dt]:text-sm [&_dt]:text-tinta-suave">
+      <dl className="mb-6 grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] print:mb-3 print:grid-cols-3 [&>div]:rounded-md [&>div]:bg-concreto [&>div]:px-4 [&>div]:py-3 print:[&>div]:py-2 [&_dt]:text-sm [&_dt]:font-semibold [&_dt]:text-tinta-suave">
         {(escolhido || adesaoIgual) && (
           <div>
             <dt>Adesão, paga uma vez</dt>
             <dd>
-              <span className="titulo text-2xl text-noite">
+              <span className="titulo text-2xl">
                 {emReais(referencia.adesao_final_centavos)}
               </span>
               {referencia.adesao_final_centavos < referencia.adesao_original_centavos && (
@@ -176,7 +191,7 @@ function Planos({ resultado }: { resultado: ResultadoOk }) {
         <div>
           <dt>Participação, só se houver evento</dt>
           <dd>
-            <span className="titulo text-2xl text-noite">
+            <span className="titulo text-2xl">
               {emReais(participacao.valor_centavos)}
             </span>
             {participacao.bps !== null && (
@@ -215,16 +230,14 @@ function PlanoNaProposta({
       className={`rounded-lg border-2 p-5 print:p-3 ${plano.selecionado ? "border-cobalto" : "border-linha"}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="titulo text-lg text-noite">{plano.nome}</h3>
+        <h3 className="titulo text-xl">{plano.nome}</h3>
         {plano.selecionado && (
-          <span className="rounded bg-cobalto px-2 py-0.5 text-sm font-semibold text-white">
-            Escolhido
-          </span>
+          <Etiqueta tom="cobalto">Escolhido</Etiqueta>
         )}
       </div>
       <p className="text-tinta-suave">{plano.descricao}</p>
       <p className="mt-3">
-        <span className="titulo text-4xl text-noite print:text-2xl">
+        <span className="titulo text-4xl text-cobalto print:text-2xl">
           {emReais(plano.mensalidade_final_centavos)}
         </span>
         <span className="text-tinta-suave"> por mês</span>
@@ -253,16 +266,14 @@ function PlanoNaProposta({
         </div>
       )}
       <ul
-        className={`mt-4 print:text-xs ${sozinho ? "sm:columns-2 sm:gap-8 print:columns-2" : ""}`}
+        className={`mt-4 text-[0.9375rem] print:mt-2 print:text-xs ${sozinho ? "sm:columns-2 sm:gap-8 print:columns-2" : ""}`}
       >
         {plano.servicos.map((servico) => (
           <li
             key={servico}
             className="mb-1.5 flex break-inside-avoid gap-2 leading-snug print:mb-0.5"
           >
-            <span aria-hidden="true" className="font-bold text-verde">
-              ✓
-            </span>
+            <Icone nome="certo" className="mt-0.5 size-4 text-verde print:size-3.5" />
             {servico}
           </li>
         ))}

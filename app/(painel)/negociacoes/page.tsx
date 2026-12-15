@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CabecalhoPagina, Vazio } from "@/componentes/ui/blocos";
 import { BotaoLink } from "@/componentes/ui/botao";
+import { Icone } from "@/componentes/ui/icone";
 import type { Etapa } from "@/lib/dominio";
 import { exigirUsuario } from "@/lib/sessao";
 import { Funil } from "./funil";
@@ -41,9 +42,12 @@ export default async function PaginaFunil() {
     <>
       <CabecalhoPagina
         titulo="Funil"
-        descricao={`Arraste o cartão ou mude a etapa nele. Vendas e perdas ficam aqui por ${DIAS_DE_FECHADAS} dias.`}
+        descricao={`Mude a etapa no próprio cartão ou, no computador, arraste. Vendas e perdas ficam aqui por ${DIAS_DE_FECHADAS} dias.`}
       >
-        <BotaoLink href="/negociacoes/nova">Nova negociação</BotaoLink>
+        <BotaoLink href="/negociacoes/nova">
+          <Icone nome="mais" />
+          Nova negociação
+        </BotaoLink>
       </CabecalhoPagina>
       {data.length ? (
         <Funil cartoes={data} mostrarVendedor={perfil.papel === "admin"} />

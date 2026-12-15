@@ -151,7 +151,7 @@ export function EditorComposicao({
         </ul>
       </Painel>
 
-      <div className="sticky bottom-20 flex items-center gap-4 rounded-lg border border-linha bg-papel p-4 lg:bottom-4">
+      <div className="sticky bottom-20 flex items-center gap-4 rounded-lg border border-linha bg-papel p-4 shadow-barra lg:bottom-4">
         <Botao
           disabled={pendente || !mudou}
           onClick={() =>

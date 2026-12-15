@@ -43,7 +43,7 @@ export function ProvedorAvisos({ children }: { children: ReactNode }) {
         {mensagens.map((m) => (
           <p
             key={m.id}
-            className={`max-w-lg rounded-md px-4 py-3 font-semibold text-white ${m.erro ? "bg-vermelho" : "bg-noite"}`}
+            className={`max-w-lg rounded-md shadow-md px-4 py-3 font-semibold text-white ${m.erro ? "bg-vermelho" : "bg-noite"}`}
           >
             {m.texto}
           </p>
@@ -56,25 +56,32 @@ export function ProvedorAvisos({ children }: { children: ReactNode }) {
 export const useAviso = () => useContext(ContextoAvisos);
 
 /** Executa uma server action cuidando de espera, aviso e erros por campo. */
-export function useAcao() {
+export function useAcao({ silencioso = false }: { silencioso?: boolean } = {}) {
   const [pendente, iniciar] = useTransition();
   const [campos, definirCampos] = useState<Record<string, string>>({});
+  // Para telas que mostram a falha no próprio formulário.
+  const [falha, definirFalha] = useState<string>();
   const avisar = useAviso();
+
+  function contar(mensagem: string, erro: boolean) {
+    if (silencioso) definirFalha(erro ? mensagem : undefined);
+    else avisar(mensagem, erro);
+  }
 
   function executar<T>(acao: () => Promise<Resposta<T>>, aoDarCerto?: (dados: T) => void) {
     iniciar(async () => {
       try {
         const resposta = await acao();
         definirCampos(resposta.ok ? {} : (resposta.campos ?? {}));
-        if (resposta.mensagem) avisar(resposta.mensagem, !resposta.ok);
+        if (resposta.mensagem) contar(resposta.mensagem, !resposta.ok);
         if (resposta.ok) aoDarCerto?.(resposta.dados);
-      } catch (falha) {
+      } catch (erro) {
         // Redirecionamentos do Next passam por aqui e precisam seguir.
-        unstable_rethrow(falha);
-        avisar("Sem conexão com o servidor. Confira a internet e tente de novo.", true);
+        unstable_rethrow(erro);
+        contar("Sem conexão com o servidor. Confira a internet e tente de novo.", true);
       }
     });
   }
 
-  return { pendente, campos, executar };
+  return { pendente, campos, falha, executar };
 }

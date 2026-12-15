@@ -2,24 +2,34 @@
 
 @theme {
   --color-noite: #0f1a38;
-  --color-noite-clara: #1b2a55;
+  --color-noite-clara: #313a54;
+  --color-noite-texto: #c5cde3;
   --color-cobalto: #1d3fa8;
-  --color-cobalto-forte: #16317f;
-  --color-cobalto-claro: #e5ebfa;
+  --color-cobalto-forte: #162f80;
+  --color-cobalto-claro: #e9eefb;
+  /* Latão é destaque e foco. Como texto não passa no contraste: use latao-escuro. */
   --color-latao: #d59b1a;
-  --color-latao-claro: #fbf1d9;
-  --color-latao-escuro: #7a5400;
+  --color-latao-claro: #fbf1d8;
+  --color-latao-escuro: #5e4200;
   --color-concreto: #e8ecf2;
   --color-concreto-claro: #f4f6fa;
-  --color-linha: #cfd6e2;
+  --color-linha: #d5dbe7;
+  --color-borda-campo: #7c87a3;
   --color-papel: #ffffff;
   --color-tinta: #17203a;
-  --color-tinta-suave: #51607c;
-  --color-verde: #1b6b47;
-  --color-verde-claro: #e0f2e9;
-  --color-vermelho: #a82a22;
-  --color-vermelho-claro: #fbe7e5;
+  --color-tinta-suave: #4b5675;
+  --color-verde: #0f6b3e;
+  --color-verde-claro: #e3f3ea;
+  --color-vermelho: #b3261e;
+  --color-vermelho-claro: #fbe9e7;
   --font-sans: var(--fonte-archivo), system-ui, sans-serif;
+
+  /* Campo e botão: 10px. Cartão: 16px. */
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(15 26 56 / 0.08);
+  --shadow-md: 0 6px 20px rgb(15 26 56 / 0.12);
+  --shadow-barra: 0 -4px 16px rgb(15 26 56 / 0.12);
 }
 
 @layer base {
@@ -53,18 +63,18 @@
 
 /* Títulos usam a largura expandida da Archivo: a mesma fonte, com outra voz. */
 @utility titulo {
-  font-stretch: 112%;
-  font-weight: 680;
-  letter-spacing: -0.015em;
+  font-stretch: 108%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 @utility campo {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #8592ab;
-  border-radius: 6px;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-borda-campo);
+  border-radius: var(--radius-md);
   background: var(--color-papel);
   color: var(--color-tinta);
 
@@ -74,7 +84,7 @@
   }
 
   &[aria-invalid="true"] {
-    border-color: var(--color-vermelho);
+    border: 2px solid var(--color-vermelho);
   }
 }
 

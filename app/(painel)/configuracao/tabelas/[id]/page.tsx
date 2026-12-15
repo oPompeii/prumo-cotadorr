@@ -66,7 +66,7 @@ export default async function PaginaTabela({
             key={c.id}
             href={`/configuracao/tabelas/${id}?categoria=${c.id}`}
             aria-current={c.id === categoria.id ? "page" : undefined}
-            className="rounded-md border border-[#8592ab] bg-papel px-3 py-2 font-semibold aria-[current=page]:border-cobalto aria-[current=page]:bg-cobalto aria-[current=page]:text-white"
+            className="rounded-md border border-borda-campo bg-papel px-3 py-2 font-semibold aria-[current=page]:border-cobalto aria-[current=page]:bg-cobalto aria-[current=page]:text-white"
           >
             {c.nome}
           </Link>

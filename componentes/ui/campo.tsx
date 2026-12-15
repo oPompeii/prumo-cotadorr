@@ -2,6 +2,7 @@
 
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { lerReais, paraCampo } from "@/lib/formato";
+import { Icone } from "./icone";
 
 interface PropsCampo {
   rotulo: string;
@@ -28,12 +29,16 @@ export function Campo({
   const descricao = erro || dica ? `${id}-ajuda` : undefined;
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="text-sm font-bold">
         {rotulo}
       </label>
       {children({ id, "aria-invalid": erro ? true : undefined, "aria-describedby": descricao })}
       {descricao && (
-        <p id={descricao} className={`text-sm ${erro ? "text-vermelho" : "text-tinta-suave"}`}>
+        <p
+          id={descricao}
+          className={`flex gap-1.5 text-sm ${erro ? "font-semibold text-vermelho" : "text-tinta-suave"}`}
+        >
+          {erro && <Icone nome="alerta" className="size-4.5" />}
           {erro ?? dica}
         </p>
       )}
@@ -131,9 +136,9 @@ export function Marcador({
 }: { rotulo: ReactNode; complemento?: ReactNode } & ComponentProps<"input">) {
   return (
     <label
-      className={`flex min-h-9 items-center gap-2 ${entrada.disabled ? "text-tinta-suave" : "cursor-pointer"} ${className}`}
+      className={`flex min-h-11 items-center gap-3 ${entrada.disabled ? "text-tinta-suave" : "cursor-pointer"} ${className}`}
     >
-      <input type="checkbox" className="size-5 shrink-0 accent-cobalto" {...entrada} />
+      <input type="checkbox" className="size-5.5 shrink-0 accent-cobalto" {...entrada} />
       <span className="grow">{rotulo}</span>
       {complemento}
     </label>

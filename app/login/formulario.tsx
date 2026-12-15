@@ -2,11 +2,12 @@
 
 import { Botao } from "@/componentes/ui/botao";
 import { useAcao } from "@/componentes/ui/avisos";
+import { Aviso } from "@/componentes/ui/blocos";
 import { CampoTexto } from "@/componentes/ui/campo";
 import { entrar } from "./acoes";
 
 export function FormularioLogin({ voltar }: { voltar: string }) {
-  const { pendente, campos, executar } = useAcao();
+  const { pendente, campos, falha, executar } = useAcao({ silencioso: true });
   return (
     <form
       className="flex flex-col gap-4"
@@ -16,6 +17,11 @@ export function FormularioLogin({ voltar }: { voltar: string }) {
         executar(() => entrar({ ...dados, voltar }));
       }}
     >
+      {falha && (
+        <Aviso tom="vermelho" titulo={falha}>
+          Se esqueceu a senha, fale com o administrador da sua base.
+        </Aviso>
+      )}
       <CampoTexto
         rotulo="E-mail"
         name="email"

@@ -8,7 +8,7 @@ import { Campo, CampoReais, CampoSelecao, CampoTexto } from "@/componentes/ui/ca
 import type { TipoVeiculo } from "@/lib/cotacao/tipos";
 import { ESTADOS, TIPOS } from "@/lib/dominio";
 import type { ItemFipe } from "@/lib/fipe";
-import { celular } from "@/lib/formato";
+import { celular, emReais } from "@/lib/formato";
 import type { Negociacao } from "@/lib/negociacoes";
 import { buscarValor, listarAnos, listarMarcas, listarModelos, salvarNegociacao } from "./acoes";
 
@@ -168,7 +168,7 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
 
   return (
     <form
-      className="flex max-w-3xl flex-col gap-6"
+      className="flex max-w-4xl flex-col gap-5"
       onSubmit={(evento) => {
         evento.preventDefault();
         const cliente = Object.fromEntries(new FormData(evento.currentTarget));
@@ -191,7 +191,6 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
             name="cliente_nome"
             autoComplete="off"
             required
-            className="sm:col-span-2"
             defaultValue={inicial?.cliente_nome}
             erro={campos.cliente_nome}
           />
@@ -214,6 +213,20 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
             defaultValue={inicial?.cliente_email ?? ""}
             erro={campos.cliente_email}
           />
+          <CampoSelecao
+            rotulo="Estado onde o veículo circula"
+            dica="Define a regional e a tabela de preços."
+            name="uf"
+            defaultValue={inicial?.uf ?? ""}
+            erro={campos.uf}
+          >
+            <option value="">Escolha o estado</option>
+            {Object.entries(ESTADOS).map(([sigla, nome]) => (
+              <option key={sigla} value={sigla}>
+                {nome}
+              </option>
+            ))}
+          </CampoSelecao>
         </div>
       </Painel>
 
@@ -232,7 +245,7 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
               {TIPOS.map((opcao) => (
                 <label
                   key={opcao.id}
-                  className="flex min-h-11 grow cursor-pointer items-center justify-center rounded-md border border-[#8592ab] font-semibold has-checked:border-cobalto has-checked:bg-cobalto has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-latao"
+                  className="flex min-h-12 grow cursor-pointer items-center justify-center rounded-md border border-borda-campo font-bold has-checked:border-cobalto has-checked:bg-cobalto has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-latao"
                 >
                   <input
                     type="radio"
@@ -289,6 +302,14 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
             </CampoSelecao>
           )}
 
+          {valor !== null && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-cobalto-claro px-5 py-3 sm:col-span-2">
+              <p className="font-bold text-cobalto-forte">Valor FIPE{ano && ` do modelo ${ano}`}</p>
+              <p className="titulo text-3xl text-cobalto" aria-live="polite">
+                {emReais(valor)}
+              </p>
+            </div>
+          )}
           <CampoTexto
             rotulo="Ano do modelo"
             inputMode="numeric"
@@ -314,27 +335,14 @@ export function FormularioNegociacao({ inicial }: { inicial?: Negociacao }) {
             defaultValue={inicial?.placa ?? ""}
             erro={campos.placa}
           />
-          <CampoSelecao
-            rotulo="Estado onde circula"
-            name="uf"
-            defaultValue={inicial?.uf ?? ""}
-            erro={campos.uf}
-          >
-            <option value="">Escolha o estado</option>
-            {Object.entries(ESTADOS).map(([sigla, nome]) => (
-              <option key={sigla} value={sigla}>
-                {nome}
-              </option>
-            ))}
-          </CampoSelecao>
         </div>
       </Painel>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3 sm:flex-row-reverse">
         <Botao type="submit" disabled={pendente}>
           {pendente ? "Salvando…" : inicial ? "Salvar e cotar de novo" : "Salvar e cotar"}
         </Botao>
-        <BotaoLink variante="sutil" href={inicial ? `/negociacoes/${inicial.id}` : "/negociacoes"}>
+        <BotaoLink variante="secundario" href={inicial ? `/negociacoes/${inicial.id}` : "/negociacoes"}>
           Cancelar
         </BotaoLink>
       </div>

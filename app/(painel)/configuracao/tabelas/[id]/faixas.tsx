@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAcao } from "@/componentes/ui/avisos";
-import { Aviso } from "@/componentes/ui/blocos";
+import { Aviso, Etiqueta } from "@/componentes/ui/blocos";
 import { Botao } from "@/componentes/ui/botao";
 import { EntradaReais } from "@/componentes/ui/campo";
 import { emReais } from "@/lib/formato";
@@ -22,6 +22,16 @@ export interface FaixaEditavel {
   mensalidades: Record<string, number | null>;
 }
 
+const CAMPOS = [
+  "fipe_de_centavos",
+  "fipe_ate_centavos",
+  "adesao_centavos",
+  "part_tipo",
+  "part_centavos",
+  "part_bps",
+  "cobra_rastreador",
+] as const;
+
 /**
  * O começo de cada faixa é sempre o fim da anterior mais um centavo, então a tabela
  * nunca fica com buraco nem sobreposição.
@@ -33,6 +43,15 @@ function encadear(faixas: FaixaEditavel[]): FaixaEditavel[] {
     inicio = (f.fipe_ate_centavos ?? inicio) + 1;
     return ajustada;
   });
+}
+
+/** Compara o conteúdo sem depender da ordem dos planos. */
+function iguais(a: FaixaEditavel, b: FaixaEditavel): boolean {
+  const planos = new Set([...Object.keys(a.mensalidades), ...Object.keys(b.mensalidades)]);
+  return (
+    CAMPOS.every((campo) => a[campo] === b[campo]) &&
+    [...planos].every((p) => (a.mensalidades[p] ?? null) === (b.mensalidades[p] ?? null))
+  );
 }
 
 export function EditorFaixas({
@@ -48,12 +67,11 @@ export function EditorFaixas({
 }) {
   const { pendente, executar } = useAcao();
   const [faixas, definirFaixas] = useState(iniciais);
-  const [mudou, definirMudou] = useState(false);
+  const [salvas, definirSalvas] = useState(iniciais);
   const proxima = useRef(0);
 
   function mudar(novas: FaixaEditavel[]) {
     definirFaixas(encadear(novas));
-    definirMudou(true);
   }
   const editar = (indice: number, parte: Partial<FaixaEditavel>) =>
     mudar(faixas.map((f, i) => (i === indice ? { ...f, ...parte } : f)));
@@ -95,9 +113,21 @@ export function EditorFaixas({
             ),
           })),
         }),
-      () => definirMudou(false),
+      () => definirSalvas(faixas),
     );
   }
+
+  const originais = new Map(salvas.map((f) => [f.chave, f]));
+  const situacoes = faixas.map((f) => {
+    if (f.fipe_ate_centavos !== null && f.fipe_ate_centavos < f.fipe_de_centavos) return "erro";
+    const original = originais.get(f.chave);
+    if (!original) return "nova";
+    return iguais(f, original) ? "salva" : "alterada";
+  });
+  const erros = situacoes.filter((s) => s === "erro").length;
+  const tiradas = salvas.filter((s) => !faixas.some((f) => f.chave === s.chave)).length;
+  const mudancas = situacoes.filter((s) => s !== "salva").length + tiradas;
+  const mudou = mudancas > 0;
 
   const teto = faixas.at(-1)?.fipe_ate_centavos;
 
@@ -125,7 +155,7 @@ export function EditorFaixas({
                 </th>
               ))}
               <th scope="col">Participação</th>
-              <th scope="col">Adesão própria (R$)</th>
+              <th scope="col">Adesão (R$)</th>
               <th scope="col">Rastreador</th>
               <th scope="col">
                 <span className="sr-only">Ações</span>
@@ -136,8 +166,19 @@ export function EditorFaixas({
             {faixas.map((f, indice) => {
               const nome = `faixa ${indice + 1}`;
               return (
-                <tr key={f.chave}>
-                  <td className="whitespace-nowrap">{emReais(f.fipe_de_centavos)}</td>
+                <tr key={f.chave} className={situacoes[indice] === "salva" ? "" : "bg-latao-claro/50"}>
+                  <td className="whitespace-nowrap">
+                    <span className="block">{emReais(f.fipe_de_centavos)}</span>
+                    {situacoes[indice] === "salva" ? (
+                      <span className="text-xs text-tinta-suave">Salva</span>
+                    ) : situacoes[indice] === "erro" ? (
+                      <Etiqueta tom="vermelho">! Fim antes do começo</Etiqueta>
+                    ) : (
+                      <Etiqueta tom="latao">
+                        ● {situacoes[indice] === "nova" ? "Nova" : "Alterada"}
+                      </Etiqueta>
+                    )}
+                  </td>
                   <td>
                     <EntradaReais
                       className="min-w-32"
@@ -230,15 +271,22 @@ export function EditorFaixas({
           </tbody>
         </table>
       </div>
-      <div className="sticky bottom-20 mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-linha bg-papel p-4 lg:bottom-4">
-        <Botao disabled={pendente || !mudou} onClick={salvar}>
+      <div className="sticky bottom-20 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-linha bg-papel p-4 shadow-barra lg:bottom-4">
+        <Botao disabled={pendente || !mudou || erros > 0} onClick={salvar}>
           {pendente ? "Salvando…" : "Salvar faixas"}
         </Botao>
         <Botao variante="secundario" disabled={planos.length === 0} onClick={acrescentar}>
           Nova faixa
         </Botao>
+        {mudou && (
+          <Botao variante="sutil" disabled={pendente} onClick={() => definirFaixas(salvas)}>
+            Descartar
+          </Botao>
+        )}
         <span className="text-sm text-tinta-suave" aria-live="polite">
-          {mudou ? "Há mudanças não salvas nesta categoria." : "Tudo salvo."}
+          {mudou
+            ? `${mudancas} ${mudancas === 1 ? "mudança não salva" : "mudanças não salvas"} nesta categoria${erros ? `, ${erros} com erro` : ""}.`
+            : "Tudo salvo."}
         </span>
       </div>
     </div>

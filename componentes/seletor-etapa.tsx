@@ -17,7 +17,7 @@ export function SeletorEtapa({ id, etapa, rotulo }: { id: string; etapa: Etapa; 
     <>
       <select
         aria-label={rotulo}
-        className="campo min-h-10! py-1! text-sm font-semibold"
+        className="campo min-h-11! px-1.5! py-1! lg:text-sm"
         value={etapa}
         disabled={pendente}
         onChange={(evento) => {
