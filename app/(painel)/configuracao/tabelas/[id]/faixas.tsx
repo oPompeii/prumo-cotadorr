@@ -113,7 +113,7 @@ export function EditorFaixas({
           Nenhum plano é para este tipo de veículo. Crie um em Planos para poder dar preço.
         </Aviso>
       )}
-      <div className="overflow-x-auto rounded-lg border border-linha bg-papel">
+      <div className="relative overflow-x-auto rounded-lg border border-linha bg-papel">
         <table className="w-full text-left text-sm [&_.campo]:min-h-10 [&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-3">
           <thead className="border-b border-linha bg-concreto-claro text-tinta-suave">
             <tr className="[&_th]:font-semibold [&_th]:whitespace-nowrap">

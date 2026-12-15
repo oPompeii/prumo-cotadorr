@@ -101,7 +101,7 @@ export function Vazio({ titulo, children }: { titulo: string; children?: ReactNo
 /** Tabela que vira rolagem horizontal quando não cabe. */
 export function Tabela({ colunas, children }: { colunas: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-linha bg-papel">
+    <div className="relative overflow-x-auto rounded-lg border border-linha bg-papel">
       <table className="w-full text-left">
         <thead className="border-b border-linha bg-concreto-claro text-sm text-tinta-suave">
           <tr>
