@@ -139,14 +139,12 @@ export async function gerarCotacao(
 
   const negociacao = await lerNegociacao(banco, id);
   if (!negociacao) return errado("Negociação não encontrada.");
-  const resultado = await cotarNegociacao(banco, negociacao, escolhas);
+  const [resultado, { data: base }] = await Promise.all([
+    cotarNegociacao(banco, negociacao, escolhas),
+    banco.from("bases").select("id, nome").eq("id", negociacao.base).single(),
+  ]);
   if (resultado.status === "erro") return errado(resultado.mensagem);
 
-  const { data: base } = await banco
-    .from("bases")
-    .select("id, nome")
-    .eq("id", negociacao.base)
-    .single();
   const retrato: RetratoParaGravar = {
     formato: 1,
     cliente: { nome: negociacao.cliente_nome },

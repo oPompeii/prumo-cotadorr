@@ -13,7 +13,7 @@ import type {
 } from "./tipos";
 
 export const CUPONS_ACEITOS: readonly number[] = [5, 10, 15];
-export const DIAS_DE_VALIDADE = 7;
+const DIAS_DE_VALIDADE = 7;
 
 /** R7: sem acento, em maiúscula e só com letras e números. */
 export function normalizar(texto: string): string {
@@ -30,7 +30,7 @@ export function dividirArredondando(numerador: number, divisor: number): number 
 }
 
 /** Soma dias a uma data AAAA-MM-DD sem depender do fuso da máquina. */
-export function somarDias(data: string, dias: number): string {
+function somarDias(data: string, dias: number): string {
   const instante = new Date(`${data}T00:00:00Z`);
   instante.setUTCDate(instante.getUTCDate() + dias);
   return instante.toISOString().slice(0, 10);
@@ -80,10 +80,9 @@ async function acharRegional(
   entrada: EntradaCotacao,
   fonte: FonteDeDados,
 ): Promise<Regional | ResultadoErro> {
-  const base = await fonte.base(entrada.base);
+  const [base, regionais] = await Promise.all([fonte.base(entrada.base), fonte.regionais()]);
   if (!base) return erro("base_inexistente", "A base de quem está cotando não existe.");
 
-  const regionais = await fonte.regionais();
   const uf = entrada.uf?.trim().toUpperCase();
 
   if (!uf) {
@@ -112,7 +111,7 @@ export function escolherTabela(tabelas: Tabela[], data: string): Tabela | null {
 }
 
 /** R8: versão exata, depois família mais longa, depois menor desempate. */
-export function acharNaLista(
+function acharNaLista(
   marcas: MarcaNaLista[],
   modelo: string,
   categorias: Categoria[],
@@ -194,10 +193,18 @@ export async function cotar(
   const invalida = validarEntrada(entrada);
   if (invalida) return invalida;
 
-  const regional = await acharRegional(entrada, fonte);
+  // Leituras independentes vão juntas: cada ida ao banco atrasa a tela do vendedor.
+  const [regional, todasCategorias] = await Promise.all([
+    acharRegional(entrada, fonte),
+    fonte.categorias(),
+  ]);
   if ("status" in regional) return regional;
 
-  const tabela = escolherTabela(await fonte.tabelasDaRegional(regional.id), entrada.data);
+  const [tabelas, planosDaRegional] = await Promise.all([
+    fonte.tabelasDaRegional(regional.id),
+    fonte.planosDaRegional(regional.id),
+  ]);
+  const tabela = escolherTabela(tabelas, entrada.data);
   if (!tabela)
     return erro(
       "sem_tabela_vigente",
@@ -212,7 +219,7 @@ export async function cotar(
   };
 
   // R5: só as categorias em que esse tipo de veículo pode cair.
-  const categorias = (await fonte.categorias()).filter((c) => c.tipo_veiculo === entrada.tipo);
+  const categorias = todasCategorias.filter((c) => c.tipo_veiculo === entrada.tipo);
   let categoria: Categoria | undefined;
 
   if (entrada.tipo === "caminhao") {
@@ -289,7 +296,7 @@ export async function cotar(
     };
 
   // R12 e R13.
-  const disponiveis = (await fonte.planosDaRegional(regional.id))
+  const disponiveis = planosDaRegional
     .filter((p) => faixa.mensalidades[p.id] != null)
     .sort((a, b) => a.ordem - b.ordem);
   if (!disponiveis.length)

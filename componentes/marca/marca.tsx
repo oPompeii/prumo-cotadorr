@@ -1,5 +1,5 @@
 /** O símbolo: o fio e o peso do prumo. Herda a cor do corpo por `currentColor`. */
-export function Simbolo({ className = "" }: { className?: string }) {
+function Simbolo({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 64" className={className} aria-hidden="true">
       <path d="M16 0v26" stroke="var(--color-latao)" strokeWidth="2.5" />

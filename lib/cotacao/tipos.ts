@@ -32,7 +32,7 @@ export interface Tabela {
   lista_id: string;
 }
 
-export type RegraParticipacao =
+type RegraParticipacao =
   | { tipo: "fixa"; centavos: number }
   | { tipo: "percentual"; bps: number };
 
@@ -118,7 +118,7 @@ export type MotivoForaDaTabela =
   | "sem_faixa"
   | "acima_do_teto";
 
-export interface AdicionalCotado {
+interface AdicionalCotado {
   id: string;
   nome: string;
   preco_centavos: number;
